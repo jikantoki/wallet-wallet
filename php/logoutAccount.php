@@ -3,38 +3,15 @@ require_once '../env.php'; //環境変数読み込み
 require_once './settings.php'; //ルートディレクトリ読み込み
 require_once DIR_ROOT . '/php/myAutoLoad.php'; //自動読み込み
 require_once DIR_ROOT . '/php/functions/authAPIforUse.php'; //APIが有効かどうか自動判定
+require_once DIR_ROOT . '/php/functions/authAccountforUse.php'; //ログイン状態が有効かどうか判定
 
-if (
-  !isset($_SERVER['HTTP_ID']) ||
-  !isset($_SERVER['HTTP_TOKEN'])
-) {
-  echo json_encode([
-    'status' => 'invalid',
-    'reason' => 'invalid authentication information',
-    'errCode' => 10
-  ]);
-  exit;
-}
+// 認証済みの自分のトークンだけを失効させる
+// （旧実装はハッシュ保存されたトークンを平文一致で消そうとしており、実際には消えていなかった）
+$secretId = idToSecretId($_SERVER['HTTP_ID']);
+$deleted = $secretId ? revokeAccessToken($secretId, $_SERVER['HTTP_TOKEN']) : false;
 
-$token = $_SERVER['HTTP_TOKEN'];
-$userId = $_SERVER['HTTP_ID'];
-//DBから削除
-$secretId = idToSecretId($userId);
-$res = SQLdeleteSome('user_accesstoken_list', [
-  [
-    'key' => 'secretId',
-    'value' => $secretId,
-    'func' => '='
-  ],
-  [
-    'key' => 'token',
-    'value' => $token,
-    'func' => '='
-  ]
-]);
 echo json_encode([
-  'status' => 'ok',
-  'reason' => 'Deleted!',
-  'token' => $token,
-  'id' => $userId
+  'status' => $deleted ? 'ok' : 'ng',
+  'reason' => $deleted ? 'Deleted!' : 'unknown token',
+  'id' => $_SERVER['HTTP_ID']
 ]);

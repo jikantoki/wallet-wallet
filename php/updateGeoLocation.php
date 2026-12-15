@@ -21,12 +21,12 @@ $lng = $_SERVER['HTTP_LNG'];
 if (isset($_SERVER['HTTP_BATTERYLEVEL'])) {
   $batteryLevel = $_SERVER['HTTP_BATTERYLEVEL'];
 } else {
-  $batteryLevel = 'null';
+  $batteryLevel = null;
 }
 if (isset($_SERVER['HTTP_BATTERYCHARGING'])) {
   $batteryCharging = $_SERVER['HTTP_BATTERYCHARGING'];
 } else {
-  $batteryCharging = 'null';
+  $batteryCharging = null;
 }
 $secretId = idToSecretId($id);
 $ipAddress = $_SERVER['REMOTE_ADDR'];
@@ -43,17 +43,18 @@ if (!$res) {
     'ipAddress' => ''
   ]);
 }
-$sql = "
+$sql = '
   update location_list set
-  lat = {$lat},
-  lng = {$lng},
-  unixtime = {$unixtime},
-  ipAddress = '{$ipAddress}',
-  batteryLevel = {$batteryLevel},
-  batteryCharging = {$batteryCharging}
-  where secretId = '{$secretId}';
-";
-SQL($sql);
+  lat = ?,
+  lng = ?,
+  unixtime = ?,
+  ipAddress = ?,
+  batteryLevel = ?,
+  batteryCharging = ?
+  where secretId = ?;
+';
+$sqlParams = [$lat, $lng, $unixtime, $ipAddress, $batteryLevel, $batteryCharging, $secretId];
+SQL($sql, $sqlParams);
 
 echo json_encode([
   'status' => 'ok',

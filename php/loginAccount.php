@@ -19,6 +19,8 @@ if (
 }
 
 $id = $_SERVER['HTTP_ID'];
+enforceRateLimit('login:id:' . $id, 10, 10 * 60);
+enforceRateLimit('login:ip:' . clientIp(), 30, 10 * 60);
 $password = $_SERVER['HTTP_PASSWORD'];
 $otp = $_SERVER['HTTP_TOKEN'];
 $token = createUserToken($id, $password, $otp);

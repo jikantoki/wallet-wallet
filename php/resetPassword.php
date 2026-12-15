@@ -20,6 +20,8 @@ if (
 }
 
 $id = $_SERVER['HTTP_ID'];
+enforceRateLimit('resetPassword:id:' . $id, 10, 60 * 60);
+enforceRateLimit('resetPassword:ip:' . clientIp(), 30, 60 * 60);
 $mailAddress = $_SERVER['HTTP_MAILADDRESS'];
 $otp = $_SERVER['HTTP_TOKEN'];
 $newPassword = $_SERVER['HTTP_NEWPASSWORD'];

@@ -17,6 +17,8 @@ if (
 }
 
 $id = $_SERVER['HTTP_ID'];
+enforceRateLimit('requestToken:id:' . $id, 5, 10 * 60);
+enforceRateLimit('requestToken:ip:' . clientIp(), 20, 10 * 60);
 $password = $_SERVER['HTTP_PASSWORD'];
 $otp = requestOnetimeToken($id, $password);
 if ($otp) {
@@ -34,7 +36,7 @@ if ($otp) {
   sendMail($mailAddress, 'アクセストークンのお知らせ', "
   <p>アクセストークンはこちら！</p>
   <h1>{$otpForMail}</h1>
-  <p>このコードは一回のみ有効です。</p>
+  <p>このコードは10分以内に一回のみ有効です。</p>
   <br>
   <p>もし身に覚えがない場合は、今すぐパスワードを変更してください。</p>
   ");

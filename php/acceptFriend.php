@@ -28,15 +28,15 @@ $friendStatus = $accept ? true : false;
 $unixtime = time();
 
 if ($friendStatus) {
-  SQL("
+  SQL('
     update follow_list set
-    status = 'friend',
-    unixtime = {$unixtime}
+    status = \'friend\',
+    unixtime = ?
     where
-    fromUserId = '{$targetSecretId}'
+    fromUserId = ?
     and
-    toUserId = '{$mySecretId}';
-  ");
+    toUserId = ?;
+  ', [$unixtime, $targetSecretId, $mySecretId]);
 
   $toMailaddress = SQLfind('user_mail_list', 'secretId', $targetSecretId);
   sendMail($toMailaddress['mailAddress'], '友達申請リクエスト承認のお知らせ', "
@@ -45,20 +45,20 @@ if ($friendStatus) {
   <p>アプリを開いてこう！</p>
   ");
 } else {
-  SQL("
+  SQL('
     delete from follow_list
     where
-    fromUserId = '{$targetSecretId}'
+    fromUserId = ?
     and
-    toUserId = '{$mySecretId}';
-  ");
-  SQL("
+    toUserId = ?;
+  ', [$targetSecretId, $mySecretId]);
+  SQL('
     delete from follow_list
     where
-    fromUserId = '{$mySecretId}'
+    fromUserId = ?
     and
-    toUserId = '{$targetSecretId}';
-  ");
+    toUserId = ?;
+  ', [$mySecretId, $targetSecretId]);
 }
 
 echo json_encode([

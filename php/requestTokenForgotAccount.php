@@ -17,6 +17,8 @@ if (
 }
 
 $id = $_SERVER['HTTP_ID'];
+enforceRateLimit('forgot:id:' . $id, 5, 60 * 60);
+enforceRateLimit('forgot:ip:' . clientIp(), 20, 60 * 60);
 $mailAddress = $_SERVER['HTTP_MAILADDRESS'];
 $otp = requestOnetimeTokenForgotPassword($id, $mailAddress);
 if ($otp) {

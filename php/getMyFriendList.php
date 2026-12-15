@@ -26,13 +26,13 @@ if(isset($_SERVER['HTTP_WITHLOCATION']) &&
   $withLocation = true;
 }
 
-$res = SQLfetchAll("
+$res = SQLfetchAll('
 select * from follow_list where
-fromUserId = '{$secretId}'
+fromUserId = ?
 or
-toUserId = '{$secretId}'
+toUserId = ?
 ;
-");
+', [$secretId, $secretId]);
 
 $cnt = 0;
 foreach ($res as $friend) {

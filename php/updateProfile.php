@@ -109,14 +109,14 @@ if (isset($_POST['links'])) {
   $links = str_replace("'", "\\'", $_POST['links']);
 }
 
-SQL("
+SQL('
 update user_profile_list set
-icon = '{$icon}',
-coverImg = '{$coverImg}',
-name = '{$name}',
-message = '{$message}'
-where secretId = '{$secretId}';
-");
+icon = ?,
+coverImg = ?,
+name = ?,
+message = ?
+where secretId = ?;
+', [$icon, $coverImg, $name, $message, $secretId]);
 
 echo json_encode([
   'status' => 'ok',

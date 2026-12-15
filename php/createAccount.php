@@ -32,6 +32,7 @@ if (
 $username = $_SERVER['HTTP_USERNAME'];
 $password = $_SERVER['HTTP_PASSWORD'];
 $mailAddress = $_SERVER['HTTP_MAILADDRESS'];
+enforceRateLimit('createAccount:ip:' . clientIp(), 5, 60 * 60);
 
 //論理桁数でカウントするためmb_strlenしない
 $passwordLength = strlen($password);

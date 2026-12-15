@@ -198,7 +198,12 @@ CREATE TABLE `USER_PROFILE_VIEW` (
 CREATE TABLE `user_secret_list` (
   `secretId` varchar(64) NOT NULL COMMENT '内部処理用ID',
   `password` text NOT NULL COMMENT 'ハッシュされたパスワード',
-  `otp` text COMMENT 'ワンタイムトークン'
+  `otp` text COMMENT 'ワンタイムトークン',
+  `otpExpiresAt` int(11) DEFAULT NULL COMMENT 'ログインOTPの有効期限unixtime',
+  `otpRetryCount` int(11) NOT NULL DEFAULT 0 COMMENT 'ログインOTPの試行回数',
+  `resetOtp` text COMMENT 'パスワードリセット用トークン（ハッシュ）',
+  `resetOtpExpiresAt` int(11) DEFAULT NULL COMMENT 'リセット用トークンの有効期限unixtime',
+  `resetOtpRetryCount` int(11) NOT NULL DEFAULT 0 COMMENT 'リセット用トークンの試行回数'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- --------------------------------------------------------
@@ -233,6 +238,17 @@ CREATE VIEW `USER_MAIL_VIEW`  AS SELECT `user_list`.`secretId` AS `secretId`, `u
 DROP TABLE IF EXISTS `USER_PROFILE_VIEW`;
 
 CREATE VIEW `USER_PROFILE_VIEW`  AS SELECT `user_list`.`secretId` AS `secretId`, `user_list`.`userId` AS `userId`, `user_list`.`createdAt` AS `createdAt`, `user_list`.`status` AS `status`, `user_profile_list`.`icon` AS `icon`, `user_profile_list`.`coverImg` AS `coverImg`, `user_profile_list`.`name` AS `name`, `user_profile_list`.`message` AS `message` FROM (`user_list` join `user_profile_list`) WHERE (`user_list`.`secretId` = `user_profile_list`.`secretId`) ;
+
+-- --------------------------------------------------------
+--
+-- テーブルの構造 `rate_limit_list`
+--
+
+CREATE TABLE `rate_limit_list` (
+  `rateKey` varchar(64) NOT NULL COMMENT 'レート制限キー（sha256）',
+  `windowStart` int(11) NOT NULL COMMENT '窓の開始unixtime',
+  `count` int(11) NOT NULL DEFAULT 0 COMMENT '窓の中の回数'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='レート制限用カウンタ';
 
 -- --------------------------------------------------------
 
@@ -313,6 +329,8 @@ ALTER TABLE `user_profile_list`
 --
 ALTER TABLE `user_secret_list`
   ADD PRIMARY KEY (`secretId`);
+ALTER TABLE `rate_limit_list`
+  ADD PRIMARY KEY (`rateKey`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
